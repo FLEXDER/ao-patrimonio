@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AO | Sistema Patrimonial</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#060709;--surface:#0c0e13;--card:#111419;--card-hover:#161a21;
+--border:rgba(200,164,94,.08);--border-strong:rgba(200,164,94,.15);
+--gold:#c8a45e;--gold-light:#dfc88a;--gold-dim:rgba(200,164,94,.1);--gold-glow:rgba(200,164,94,.04);
+--red:#e05252;--red-dim:rgba(224,82,82,.1);
+--green:#4caf7c;--green-dim:rgba(76,175,124,.1);
+--blue:#5b9bd5;--blue-dim:rgba(91,155,213,.1);
+--orange:#e8a838;--orange-dim:rgba(232,168,56,.1);
+--purple:#9b7ed8;--purple-dim:rgba(155,126,216,.1);
+--text:#e2ded6;--text-secondary:#a09a8e;--text-muted:#5e5a52;
+--font-d:'Cormorant Garamond',Georgia,serif;
+--font-b:'Outfit',-apple-system,sans-serif;
+--radius:6px;--transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:13.5px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-weight:400;overflow-x:hidden}
+::selection{background:var(--gold-dim);color:var(--gold)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(200,164,94,.2);border-radius:3px}
+
+/* ─── NAV ─── */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:999;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(6,7,9,.88);backdrop-filter:blur(24px) saturate(1.4);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:baseline;gap:6px}
+.logo-mark{font-family:var(--font-d);font-weight:700;font-size:1.3rem;color:var(--gold);letter-spacing:.08em}
+.logo-text{font-size:.65rem;text-transform:uppercase;letter-spacing:.2em;color:var(--text-muted);font-weight:500}
+.tabs{display:flex;gap:2px}
+.tab{padding:6px 16px;font-size:.7rem;font-weight:500;letter-spacing:.06em;color:var(--text-muted);background:transparent;border:none;border-radius:4px;cursor:pointer;transition:var(--transition);position:relative}
+.tab:hover{color:var(--text-secondary)}
+.tab.on{color:var(--gold);background:var(--gold-dim)}
+.tab.on::after{content:'';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:16px;height:1px;background:var(--gold)}
+.topbar-right{font-size:.6rem;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* ─── LAYOUT ─── */
+.page{display:none;padding:68px 24px 40px;max-width:1440px;margin:0 auto;animation:rise .4s ease}
+.page.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.page-head{margin-bottom:24px}
+.page-title{font-family:var(--font-d);font-size:2rem;font-weight:300;color:var(--text);line-height:1.2}
+.page-title b{font-weight:600;color:var(--gold)}
+.page-sub{font-size:.72rem;color:var(--text-muted);margin-top:4px;letter-spacing:.03em}
+
+/* ─── KPIs ─── */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden;transition:var(--transition)}
+.kpi:hover{border-color:var(--border-strong);background:var(--card-hover)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;opacity:.8}
+.kpi[data-c="gold"]::before{background:var(--gold)}
+.kpi[data-c="red"]::before{background:var(--red)}
+.kpi[data-c="green"]::before{background:var(--green)}
+.kpi[data-c="blue"]::before{background:var(--blue)}
+.kpi[data-c="orange"]::before{background:var(--orange)}
+.kpi[data-c="purple"]::before{background:var(--purple)}
+.kpi-l{font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-muted);margin-bottom:6px}
+.kpi-v{font-family:var(--font-d);font-size:1.7rem;font-weight:600;line-height:1}
+.kpi-v.gold{color:var(--gold)}.kpi-v.red{color:var(--red)}.kpi-v.green{color:var(--green)}.kpi-v.blue{color:var(--blue)}.kpi-v.orange{color:var(--orange)}.kpi-v.purple{color:var(--purple)}
+.kpi-s{font-size:.65rem;color:var(--text-muted);margin-top:4px}
+
+/* ─── CARDS ─── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-family:var(--font-d);font-size:1rem;font-weight:500;color:var(--gold-light)}
+.badge{font-size:.58rem;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.bg-red{background:var(--red-dim);color:var(--red)}.bg-green{background:var(--green-dim);color:var(--green)}.bg-orange{background:var(--orange-dim);color:var(--orange)}.bg-blue{background:var(--blue-dim);color:var(--blue)}.bg-gold{background:var(--gold-dim);color:var(--gold)}.bg-purple{background:var(--purple-dim);color:var(--purple)}
+
+/* ─── TABLES ─── */
+table{width:100%;border-collapse:collapse}
+th{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);font-weight:500;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 12px;font-size:.78rem;color:var(--text-secondary);border-bottom:1px solid rgba(200,164,94,.04);transition:var(--transition)}
+tr:hover td{background:var(--gold-glow);color:var(--text)}
+.r{text-align:right}.c{text-align:center}
+.mono{font-family:'SF Mono','Fira Code',monospace;font-size:.72rem;letter-spacing:-.02em}
+.gold{color:var(--gold)!important}.red{color:var(--red)!important}.green{color:var(--green)!important}.blue{color:var(--blue)!important}.orange{color:var(--orange)!important}.muted{color:var(--text-muted)!important}.bold{font-weight:600}
+
+/* ─── STATUS ─── */
+.st{display:inline-block;font-size:.6rem;padding:2px 7px;border-radius:3px;font-weight:500;letter-spacing:.04em;white-space:nowrap}
+.st-ok{background:var(--green-dim);color:var(--green)}.st-warn{background:var(--orange-dim);color:var(--orange)}.st-bad{background:var(--red-dim);color:var(--red)}.st-info{background:var(--blue-dim);color:var(--blue)}.st-off{background:rgba(94,90,82,.1);color:var(--text-muted)}.st-gold{background:var(--gold-dim);color:var(--gold)}
+
+/* ─── ALERTS ─── */
+.alert{display:flex;gap:10px;padding:10px 14px;border-radius:var(--radius);margin-bottom:6px;font-size:.76rem;line-height:1.5;border-left:2px solid}
+.alert-r{border-color:var(--red);background:var(--red-dim);color:var(--red)}
+.alert-o{border-color:var(--orange);background:var(--orange-dim);color:var(--orange)}
+.alert-b{border-color:var(--blue);background:var(--blue-dim);color:var(--blue)}
+.alert b{display:block;margin-bottom:1px;font-size:.78rem}
+.alert small{opacity:.8;font-size:.7rem}
+
+/* ─── BARS ─── */
+.bars{padding:14px 16px}
+.bar-r{margin-bottom:10px}
+.bar-l{display:flex;justify-content:space-between;font-size:.7rem;margin-bottom:4px}
+.bar-l span:first-child{color:var(--text-secondary)}.bar-l span:last-child{color:var(--gold);font-family:var(--font-d);font-weight:600;font-size:.8rem}
+.bar-t{height:5px;background:rgba(200,164,94,.06);border-radius:3px;overflow:hidden}
+.bar-f{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+/* ─── FILTERS ─── */
+.filters{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.fbtn{padding:4px 12px;font-size:.65rem;font-family:var(--font-b);font-weight:500;letter-spacing:.04em;background:var(--card);border:1px solid var(--border);color:var(--text-muted);border-radius:4px;cursor:pointer;transition:var(--transition)}
+.fbtn:hover,.fbtn.on{background:var(--gold-dim);border-color:var(--border-strong);color:var(--gold)}
+
+/* ─── GRID ─── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:1000px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ─── PROGRESS ─── */
+.prog{display:flex;align-items:center;gap:8px}
+.prog-bar{flex:1;height:4px;background:rgba(200,164,94,.06);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px}
+.prog-pct{font-size:.65rem;font-family:var(--font-d);font-weight:600;min-width:32px;text-align:right}
+
+/* ─── TOOLTIP ─── */
+.tip{position:relative;cursor:help}
+.tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border-strong);color:var(--text);font-size:.65rem;padding:4px 8px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.tip:hover::after{opacity:1}
+
+/* ─── PIN GATE ─── */
+#gate{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+#gate.hidden{display:none}
+#gate h1{font-family:var(--font-d);font-size:2.2rem;font-weight:300;color:var(--gold);letter-spacing:.1em}
+#gate p{font-size:.75rem;color:var(--text-muted)}
+.pin-wrap{display:flex;gap:8px}
+.pin-dot{width:42px;height:48px;background:var(--card);border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-family:var(--font-d);font-size:1.5rem;font-weight:600;color:var(--gold);outline:none;caret-color:var(--gold);transition:var(--transition)}
+.pin-dot:focus{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-dim)}
+#gate .err{color:var(--red);font-size:.72rem;min-height:18px}
+
+/* ─── SCATTER GRID (Prop cards) ─── */
+.prop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-bottom:16px}
+.prop-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:var(--transition);cursor:default}
+.prop-card:hover{border-color:var(--border-strong);background:var(--card-hover)}
+.prop-card-name{font-family:var(--font-d);font-size:1rem;font-weight:500;color:var(--gold-light);margin-bottom:2px}
+.prop-card-loc{font-size:.68rem;color:var(--text-muted);margin-bottom:8px}
+.prop-card-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.prop-card-label{font-size:.65rem;color:var(--text-muted)}
+.prop-card-val{font-size:.75rem;color:var(--text-secondary)}
+.prop-card-footer{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+
+/* ─── WATERMARK ─── */
+.watermark{text-align:center;padding:30px 0 10px;font-size:.55rem;color:var(--text-muted);letter-spacing:.15em;text-transform:uppercase;opacity:.5}
+</style>
+</head>
+<body>
+
+<!-- PIN GATE -->
+<div id="gate">
+  <h1>AO</h1>
+  <p>Ingrese PIN de acceso</p>
+  <div class="pin-wrap">
+    <input class="pin-dot" type="password" maxlength="1" inputmode="numeric" autofocus>
+    <input class="pin-dot" type="password" maxlength="1" inputmode="numeric">
+    <input class="pin-dot" type="password" maxlength="1" inputmode="numeric">
+    <input class="pin-dot" type="password" maxlength="1" inputmode="numeric">
+  </div>
+  <div class="err" id="pinErr"></div>
+</div>
+
+<!-- TOPBAR -->
+<nav class="topbar" style="display:none" id="nav">
+  <div class="logo"><span class="logo-mark">AO</span><span class="logo-text">Sistema Patrimonial</span></div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="exec">Ejecutivo</button>
+    <button class="tab" data-p="prop">Propiedades</button>
+    <button class="tab" data-p="teso">Tesorería</button>
+    <button class="tab" data-p="mov">Movimientos</button>
+  </div>
+  <div class="topbar-right">Abr 2026</div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- EXECUTIVE -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="page on" id="exec">
+<div class="page-head">
+  <div class="page-title">Panel <b>Ejecutivo</b></div>
+  <div class="page-sub">Vista consolidada patrimonial, tesorería y movimientos financieros</div>
+</div>
+
+<div class="kpis">
+  <div class="kpi" data-c="gold"><div class="kpi-l">Propiedades</div><div class="kpi-v gold">26</div><div class="kpi-s">23 activas · 3 vendidas</div></div>
+  <div class="kpi" data-c="green"><div class="kpi-l">Valor Patrimonial</div><div class="kpi-v green">$631M+</div><div class="kpi-s">Avalúos: $143.6M (2 de 26)</div></div>
+  <div class="kpi" data-c="blue"><div class="kpi-l">Gasto Fijo Mensual</div><div class="kpi-v blue">$1.97M</div><div class="kpi-s">14 empresas · BBVA + BanBajío</div></div>
+  <div class="kpi" data-c="red"><div class="kpi-l">Pendiente Tesorería</div><div class="kpi-v red">$47.6M</div><div class="kpi-s">22 conceptos · 5 críticos</div></div>
+  <div class="kpi" data-c="orange"><div class="kpi-l">Impuestos Abril</div><div class="kpi-v orange">$1.86M</div><div class="kpi-s">AO + TRIOMFAR + BARZA</div></div>
+  <div class="kpi" data-c="purple"><div class="kpi-l">Propiedades en Riesgo</div><div class="kpi-v purple">8</div><div class="kpi-s">Sin docs o abandonadas</div></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><div class="card-t">Alertas Activas</div><span class="badge bg-red">7</span></div>
+  <div style="padding:12px 16px">
+    <div class="alert alert-r"><div><b>Impuestos SAT — Vencimiento inmediato</b><small>AO $1.47M + TRIOMFAR $386K + BARZA $2.9K = $1.86M total. Abril 2026.</small></div></div>
+    <div class="alert alert-r"><div><b>MEKANO — $15.2M estructura pendiente</b><small>Adeudo $17.2M, abonado $2M. Sin fecha límite definida.</small></div></div>
+    <div class="alert alert-r"><div><b>SACM + SACM CDMX — $7.4M sin pagar</b><small>TRIOMFAR. $5.22M + $2.19M. Sin fecha definida.</small></div></div>
+    <div class="alert alert-o"><div><b>El Ostión — $14.5M saldo pendiente</b><small>Escritura reserva de dominio. Último abono $4M (25/03/2026). Vence Mar 2027.</small></div></div>
+    <div class="alert alert-o"><div><b>AmEx Importex — $625K/mes sin desglose</b><small>32% del gasto fijo total en un solo concepto no controlado.</small></div></div>
+    <div class="alert alert-b"><div><b>Nómina Brandon (De Polo a Polo)</b><small>"Es baja pero sigue saliendo dinero." Verificar con Raúl.</small></div></div>
+    <div class="alert alert-b"><div><b>Terreno Portón Los Olivos — +5 años sin visita</b><small>Última supervisión antes de pandemia 2020.</small></div></div>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="card-h"><div class="card-t">Distribución de Gasto Mensual</div></div>
+    <div class="bars">
+      <div class="bar-r"><div class="bar-l"><span>Delta Sound</span><span>$735,657</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--gold)" data-w="100%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Importex Green</span><span>$626,540</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--gold)" data-w="85%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Barza</span><span>$269,377</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--gold)" data-w="37%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Triomfar</span><span>$191,413</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--gold)" data-w="26%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>De Polo a Polo</span><span>$124,156</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--gold)" data-w="17%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Olivo Rojo</span><span>$16,726</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--text-muted)" data-w="2.3%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Otras 8 empresas</span><span>$8,381</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:rgba(94,90,82,.3)" data-w="1.1%"></div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div class="card-t">Concentración por Categoría</div></div>
+    <div class="bars">
+      <div class="bar-r"><div class="bar-l"><span>AmEx (tarjeta no controlada)</span><span>$625K · 31.7%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--red)" data-w="31.7%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>VIP Delta Sound</span><span>$400K · 20.3%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--orange)" data-w="20.3%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Nóminas (Delta + Triomfar)</span><span>$385K · 19.5%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--blue)" data-w="19.5%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Impuestos</span><span>$139K · 7.1%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--green)" data-w="7.1%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Operativo (caja chica, refac., etc.)</span><span>$261K · 13.2%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--gold)" data-w="13.2%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Bancario + Seguros</span><span>$130K · 6.6%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--text-muted)" data-w="6.6%"></div></div></div>
+      <div class="bar-r"><div class="bar-l"><span>Personal (Nalim, Alex)</span><span>$33K · 1.7%</span></div><div class="bar-t"><div class="bar-f" style="width:0;background:var(--purple)" data-w="1.7%"></div></div></div>
+    </div>
+  </div>
+</div>
+<div class="watermark">Flexder Corporativo · Sistema Patrimonial AO</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PROPIEDADES -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="page" id="prop">
+<div class="page-head">
+  <div class="page-title">Control <b>Patrimonial</b></div>
+  <div class="page-sub">26 propiedades registradas · Inventario hasta agosto 2025</div>
+</div>
+
+<div class="kpis">
+  <div class="kpi" data-c="gold"><div class="kpi-l">Total</div><div class="kpi-v gold">26</div></div>
+  <div class="kpi" data-c="green"><div class="kpi-l">Docs Completos</div><div class="kpi-v green">12</div><div class="kpi-s">46%</div></div>
+  <div class="kpi" data-c="red"><div class="kpi-l">Sin Documentación</div><div class="kpi-v red">8</div></div>
+  <div class="kpi" data-c="blue"><div class="kpi-l">Vendidas</div><div class="kpi-v blue">3</div></div>
+  <div class="kpi" data-c="orange"><div class="kpi-l">Pagos Activos</div><div class="kpi-v orange">3</div></div>
+  <div class="kpi" data-c="purple"><div class="kpi-l">Titulares Distintos</div><div class="kpi-v purple">7</div></div>
+</div>
+
+<div class="filters" id="propFilters">
+  <button class="fbtn on" data-f="all">Todas (26)</button>
+  <button class="fbtn" data-f="jal">Jalisco</button>
+  <button class="fbtn" data-f="nay">Nayarit</button>
+  <button class="fbtn" data-f="otro">Otros</button>
+  <button class="fbtn" data-f="docs">Docs Completos</button>
+  <button class="fbtn" data-f="nodocs">⚠ Sin Docs</button>
+  <button class="fbtn" data-f="sold">Vendidas</button>
+</div>
+
+<div class="prop-grid" id="propGrid"></div>
+
+<div class="card">
+  <div class="card-h"><div class="card-t">Detalle Completo</div></div>
+  <div style="overflow-x:auto">
+  <table id="propTbl">
+    <thead><tr><th>Propiedad</th><th>Tipo</th><th>Ubicación</th><th>Titular</th><th class="r">Costo</th><th class="r">Avalúo</th><th>Docs</th><th>Status</th><th>Observaciones</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+</div>
+<div class="watermark">Flexder Corporativo · Control Patrimonial</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TESORERÍA -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="page" id="teso">
+<div class="page-head">
+  <div class="page-title">Control de <b>Tesorería</b></div>
+  <div class="page-sub">Pagos pendientes al 13 de abril 2026</div>
+</div>
+
+<div class="kpis">
+  <div class="kpi" data-c="red"><div class="kpi-l">Saldo Pendiente</div><div class="kpi-v red">$47.57M</div></div>
+  <div class="kpi" data-c="orange"><div class="kpi-l">Total Comprometido</div><div class="kpi-v orange">$86.07M</div></div>
+  <div class="kpi" data-c="green"><div class="kpi-l">Ya Abonado</div><div class="kpi-v green">$38.51M</div><div class="kpi-s">44.7%</div></div>
+  <div class="kpi" data-c="gold"><div class="kpi-l">Pagos Críticos</div><div class="kpi-v gold">5</div></div>
+  <div class="kpi" data-c="blue"><div class="kpi-l">Pagos Únicos</div><div class="kpi-v blue">14</div></div>
+  <div class="kpi" data-c="purple"><div class="kpi-l">Recurrentes</div><div class="kpi-v purple">4</div></div>
+</div>
+
+<div class="card">
+  <div class="card-h"><div class="card-t">Pagos por Prioridad</div><span class="badge bg-red">5 críticos</span></div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Empresa</th><th>Concepto</th><th class="r">Total</th><th class="r">Abonado</th><th class="r">Restante</th><th>Tipo</th><th>Prioridad</th><th>Progreso</th></tr></thead>
+    <tbody id="tesoBody"></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="card-h"><div class="card-t">Pendiente por Empresa</div></div>
+    <div class="bars" id="tesoByEmpresa"></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><div class="card-t">Calendario de Vencimientos</div></div>
+    <div style="padding:14px 16px" id="tesoCalendar"></div>
+  </div>
+</div>
+<div class="watermark">Flexder Corporativo · Control de Tesorería</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MOVIMIENTOS -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="page" id="mov">
+<div class="page-head">
+  <div class="page-title">Control <b>Financiero</b></div>
+  <div class="page-sub">Gastos fijos mensuales — $1,972,250 MXN consolidados</div>
+</div>
+
+<div class="kpis">
+  <div class="kpi" data-c="gold"><div class="kpi-l">Gasto Mensual</div><div class="kpi-v gold">$1.97M</div></div>
+  <div class="kpi" data-c="red"><div class="kpi-l">Top: AmEx Importex</div><div class="kpi-v red">$625K</div><div class="kpi-s">31.7% sin desglose</div></div>
+  <div class="kpi" data-c="blue"><div class="kpi-l">VIP Delta</div><div class="kpi-v blue">$400K</div><div class="kpi-s">20.3% aproximado</div></div>
+  <div class="kpi" data-c="green"><div class="kpi-l">Nóminas</div><div class="kpi-v green">$385K</div></div>
+  <div class="kpi" data-c="orange"><div class="kpi-l">No Controlados</div><div class="kpi-v orange">4</div><div class="kpi-s">$1.06M sin precisión</div></div>
+  <div class="kpi" data-c="purple"><div class="kpi-l">Conceptos</div><div class="kpi-v purple">43</div></div>
+</div>
+
+<div class="filters" id="movFilters">
+  <button class="fbtn on" data-f="all">Todas</button>
+  <button class="fbtn" data-f="DELTA SOUND">Delta Sound</button>
+  <button class="fbtn" data-f="IMPORTEX">Importex</button>
+  <button class="fbtn" data-f="BARZA">Barza</button>
+  <button class="fbtn" data-f="TRIOMFAR">Triomfar</button>
+  <button class="fbtn" data-f="DE POLO A POLO">De Polo a Polo</button>
+  <button class="fbtn" data-f="OLIVO ROJO">Olivo Rojo</button>
+  <button class="fbtn" data-f="minor">Otras 8</button>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="card-h"><div class="card-t">Detalle por Empresa y Banco</div></div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Empresa</th><th>Banco</th><th>Concepto</th><th>Categoría</th><th>Periodo</th><th class="r">Monto</th><th class="r">Mensualizado</th><th>Control</th></tr></thead>
+      <tbody id="movBody"></tbody>
+    </table>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">Por Empresa</div></div>
+      <div class="bars" id="movByEmpresa"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">Notas Operativas</div></div>
+      <div style="padding:12px 16px">
+        <div class="alert alert-r"><div><b>Brandon (De Polo a Polo)</b><small>Raúl dice que es baja pero la cuenta sigue pagando. Verificar inmediato.</small></div></div>
+        <div class="alert alert-o"><div><b>AmEx Importex — Sin desglose</b><small>$625K/mes en un solo concepto. Solicitar estado de cuenta detallado.</small></div></div>
+        <div class="alert alert-o"><div><b>Olivo Rojo = Cuenta basurero</b><small>Toda la construcción Marzielo sale de aquí. Riesgo fiscal.</small></div></div>
+        <div class="alert alert-b"><div><b>Oficina Virtual Olivo Rojo</b><small>$4,060/mes. Posible cancelación al mover a Perilupe.</small></div></div>
+        <div class="alert alert-b"><div><b>Seguros (Importex + Triunfador)</b><small>Pendiente preguntar a Vianney sobre tema de seguros.</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="watermark">Flexder Corporativo · Control Financiero</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════
+const PROPS=[
+{id:'PROP-001',name:'Casa Zoto Grande',type:'Casa',loc:'Zapopan, Jal',zone:'jal',cost:50e6,aval:84424010,titular:'AO (persona física)',esc:'36,374',docs:'Completa',status:'Activa',obs:'902 m² · Condominio Zoto Grande'},
+{id:'PROP-002',name:'Puerta Las Lomas',type:'Terreno',loc:'Zapopan, Jal',zone:'jal',cost:5530306,aval:null,titular:'Lorely/AO',esc:'346',docs:'Parcial',status:'Activa',obs:'Solo copia RPP. Falta escritura original.'},
+{id:'PROP-003',name:'Perilupe (Periférico)',type:'Terreno',loc:'Zapopan, Jal',zone:'jal',cost:37.5e6,aval:59183000,titular:'Olivo Rojo',esc:'39923/40143',docs:'Completa',status:'Construcción',obs:'2,159 m² · En construcción'},
+{id:'PROP-004',name:'Terreno Federalismo',type:'Terreno',loc:'Zapopan, Jal',zone:'jal',cost:180e6,aval:null,titular:'Marzielo Residences',esc:'81,832',docs:'Completa',status:'Activa',obs:'36,637 m²'},
+{id:'PROP-005',name:'El Ranchito',type:'Rancho',loc:'Cajititlán, Jal',zone:'jal',cost:0,aval:null,titular:'Vianney Peregrina',esc:'—',docs:'Parcial',status:'Activa',obs:'Regalo. Solo CFE. Falta docs ejidales.'},
+{id:'PROP-006',name:'El Zapatero',type:'Casa',loc:'Mazamitla, Jal',zone:'jal',cost:4e6,aval:null,titular:'Alanya Residences',esc:'13,934',docs:'Completa',status:'Activa',obs:'Pagado $3.8M'},
+{id:'PROP-007',name:'Casa La Loma',type:'Casa',loc:'Mazamitla, Jal',zone:'jal',cost:null,aval:null,titular:'DESCONOCIDO',esc:'—',docs:'Sin docs',status:'Riesgo',obs:'No se sabe quién tiene papeles'},
+{id:'PROP-008',name:'Cabaña AO',type:'Casa',loc:'Mazamitla, Jal',zone:'jal',cost:null,aval:null,titular:'¿AO?',esc:'—',docs:'Sin docs',status:'Pendiente',obs:'Ver con Magaña'},
+{id:'PROP-009',name:'Casa Alejo',type:'Casa',loc:'Mazamitla, Jal',zone:'jal',cost:570000,aval:null,titular:'—',esc:'—',docs:'Sin docs',status:'Sin info',obs:'Compra Oct 2022'},
+{id:'PROP-010',name:'Los Pinitos',type:'Casa',loc:'San José de Gracia, Mich',zone:'otro',cost:3e6,aval:null,titular:'Olivo Rojo',esc:'37,279',docs:'Completa',status:'Activa',obs:'460 m²'},
+{id:'PROP-011',name:'Casa Culiacán',type:'Casa',loc:'Culiacán, Sin',zone:'otro',cost:null,aval:null,titular:'Sra. Marcela',esc:'—',docs:'Sin docs',status:'Sin control',obs:'Marcela maneja. Sin info.'},
+{id:'PROP-012',name:'Terreno La Guerrero',type:'Terreno',loc:'Cd. Obregón, Son',zone:'otro',cost:null,aval:null,titular:'—',esc:'—',docs:'Sin docs',status:'Riesgo',obs:'No se ha arreglado escritura'},
+{id:'PROP-013',name:'Terreno Higuera Blanca',type:'Terreno',loc:'Bahía de Banderas, Nay',zone:'nay',cost:14e6,aval:null,titular:'Lorely Vivian',esc:'—',docs:'Sin docs',status:'Dudas',obs:'Creen que es de Jaziel'},
+{id:'PROP-014',name:'El Ostión',type:'Terreno',loc:'Punta Mita, Nay',zone:'nay',cost:51e6,aval:null,titular:'—',esc:'—',docs:'En trámite',status:'Pagos activos',obs:'Saldo $14.5M. Reserva de dominio.'},
+{id:'PROP-015',name:'Tigres I (Marzielo)',type:'Terreno',loc:'Bahía de Banderas, Nay',zone:'nay',cost:48.55e6,aval:null,titular:'Olivo Rojo',esc:'11,779',docs:'En trámite',status:'Activa',obs:'Falta firma Vianney'},
+{id:'PROP-016',name:'Tigres II',type:'Terreno',loc:'Nuevo Vallarta, Nay',zone:'nay',cost:70e6,aval:null,titular:'Marzielo',esc:'—',docs:'Parcial',status:'Activa',obs:'Junto a Marzielo'},
+{id:'PROP-017',name:'Tigres III (Marzielo)',type:'Terreno',loc:'Nuevo Vallarta, Nay',zone:'nay',cost:74e6,aval:null,titular:'Marzielo',esc:'—',docs:'Parcial',status:'Pagos activos',obs:'Múltiples abonos activos'},
+{id:'PROP-018',name:'T. Sams Hermanas',type:'Terreno',loc:'Bucerías, Nay',zone:'nay',cost:50e6,aval:null,titular:'Olivo Rojo',esc:'11,768',docs:'Completa',status:'Activa',obs:'1.38 Ha'},
+{id:'PROP-019',name:'T. Sams Don Roque F3',type:'Terreno',loc:'Mezcales, Nay',zone:'nay',cost:42e6,aval:null,titular:'Olivo Rojo',esc:'11,071',docs:'Completa',status:'Activa',obs:'5,580 m²'},
+{id:'PROP-020',name:'T. Sams Don Roque F4',type:'Terreno',loc:'Mezcales, Nay',zone:'nay',cost:42e6,aval:null,titular:'Olivo Rojo',esc:'11,072',docs:'Completa',status:'Activa',obs:'437 m²'},
+{id:'PROP-021',name:'Terreno Fontana',type:'Terreno',loc:'USA',zone:'otro',cost:null,aval:null,titular:'—',esc:'—',docs:'Sin docs',status:'Sin info',obs:'Con construcción'},
+{id:'PROP-022',name:'2 Terrenos Colton',type:'Terreno',loc:'USA',zone:'otro',cost:null,aval:null,titular:'—',esc:'—',docs:'Sin docs',status:'Sin info',obs:''},
+{id:'PROP-023',name:'Terreno Av. Patria',type:'Terreno',loc:'Zapopan, Jal',zone:'jal',cost:14e6,aval:null,titular:'Olivo Rojo',esc:'17,842',docs:'Completa',status:'Vendida',obs:'Vendida $13M → adeudo Adriana Rdz'},
+{id:'PROP-024',name:'Terreno López Mateos',type:'Terreno',loc:'Zapopan, Jal',zone:'jal',cost:2.8e6,aval:null,titular:'AO/Emanuel',esc:'18,406',docs:'Parcial',status:'Vendida',obs:'Vendida $7M → abono Tigres III'},
+{id:'PROP-025',name:'Casa El Tigre Náutico',type:'Casa',loc:'Nuevo Vallarta, Nay',zone:'nay',cost:9.9e6,aval:null,titular:'AO',esc:'—',docs:'En trámite',status:'Vendida',obs:'Vendida $12M → abono Tigres III'},
+{id:'PROP-026',name:'Terreno con Portón',type:'Terreno',loc:'Los Olivos, Jal',zone:'jal',cost:null,aval:null,titular:'—',esc:'—',docs:'Sin docs',status:'Abandonada',obs:'Última visita pre-pandemia +5 años'},
+];
+
+const PAGOS=[
+{emp:'ALANYA',cli:'—',concepto:'Pago Terreno Ostiones',total:51e6,abonado:36.5e6,tipo:'Único',prio:'Crítica',fecha:'Mar 2027'},
+{emp:'—',cli:'MEKANO',concepto:'Estructura y Accesorios',total:17165925.88,abonado:2e6,tipo:'—',prio:'Alta',fecha:'—'},
+{emp:'TRIOMFAR',cli:'—',concepto:'SACM',total:5.22e6,abonado:0,tipo:'Único',prio:'Alta',fecha:'—'},
+{emp:'MARZIELO',cli:'—',concepto:'Gastos Abril Caballerizas',total:3e6,abonado:0,tipo:'Único',prio:'Alta',fecha:'Abr 2026'},
+{emp:'—',cli:'MEKANO',concepto:'Paneles Solares PV',total:3e6,abonado:0,tipo:'Único',prio:'Alta',fecha:'—'},
+{emp:'TRIOMFAR',cli:'—',concepto:'SACM CDMX',total:2193560,abonado:0,tipo:'Único',prio:'Alta',fecha:'—'},
+{emp:'AO',cli:'SAT',concepto:'Impuestos Abril 2026',total:1469679,abonado:0,tipo:'Único',prio:'Crítica',fecha:'Abr 2026'},
+{emp:'DELTA',cli:'—',concepto:'Importación Pantalla (1)',total:631098,abonado:0,tipo:'Único',prio:'Media',fecha:'—'},
+{emp:'DELTA',cli:'—',concepto:'Importación Pantalla (2)',total:534006,abonado:0,tipo:'Único',prio:'Media',fecha:'—'},
+{emp:'—',cli:'—',concepto:'Saldo de VIP',total:486031.88,abonado:0,tipo:'—',prio:'Media',fecha:'—'},
+{emp:'TRIOMFAR',cli:'SAT',concepto:'Impuestos Abril (1)',total:210713,abonado:0,tipo:'Único',prio:'Crítica',fecha:'Abr 2026'},
+{emp:'—',cli:'MEKANO',concepto:'Renta Abril Piso 7',total:196e3,abonado:0,tipo:'Último',prio:'Media',fecha:'Abr 2026'},
+{emp:'TRIOMFAR',cli:'SAT',concepto:'Impuestos Abril (2)',total:175598,abonado:0,tipo:'Único',prio:'Crítica',fecha:'Abr 2026'},
+{emp:'DELTA-VIP',cli:'—',concepto:'Seguro Avión 3/4',total:163125,abonado:0,tipo:'Único',prio:'Alta',fecha:'May 2026'},
+{emp:'DELTA-VIP',cli:'—',concepto:'Seguro Avión 4/4',total:163125,abonado:0,tipo:'Único',prio:'Media',fecha:'Ago 2026'},
+{emp:'DELTA',cli:'—',concepto:'Arrendamiento Bodega',total:151427.57,abonado:0,tipo:'Mensual',prio:'Media',fecha:'Recurrente'},
+{emp:'BARZA',cli:'—',concepto:'Despacho Abogadas',total:106720,abonado:0,tipo:'—',prio:'Media',fecha:'—'},
+{emp:'OLIVO ROJO',cli:'Abogado PV',concepto:'Juicio Marzielo',total:90e3,abonado:7500,tipo:'Mensual',prio:'Alta',fecha:'Recurrente'},
+{emp:'—',cli:'—',concepto:'Total Recibos SIAPA',total:83927,abonado:0,tipo:'Mensual',prio:'Media',fecha:'Recurrente'},
+{emp:'—',cli:'Not. Púb. 34',concepto:'Fusión Predios Marzielo',total:31020,abonado:0,tipo:'—',prio:'Baja',fecha:'—'},
+{emp:'BARZA',cli:'SAT',concepto:'Impuestos Abril 2026',total:2905,abonado:0,tipo:'Único',prio:'Crítica',fecha:'Abr 2026'},
+];
+
+const MOVS=[
+{emp:'BARZA',banco:'BanBajío',concepto:'Caja Chicas (aprox 4/semana)',cat:'Operativo',per:'Mensual',monto:100000,mens:100000,ctrl:true},
+{emp:'BARZA',banco:'BanBajío',concepto:'Aseo Bodega/Oficina',cat:'Nómina',per:'Semanal',monto:12000,mens:48000,ctrl:true},
+{emp:'BARZA',banco:'BanBajío',concepto:'Clases y Pensión Nalim',cat:'Personal',per:'Mensual',monto:30103,mens:30103,ctrl:true},
+{emp:'BARZA',banco:'BanBajío',concepto:'Jardinería + Mantenimiento + Panteón',cat:'Operativo',per:'Mensual',monto:12500,mens:12500,ctrl:true},
+{emp:'BARZA',banco:'BanBajío',concepto:'Aseo + Pipas + Viáticos Ranchito',cat:'Operativo',per:'Mensual',monto:20400,mens:20400,ctrl:true},
+{emp:'BARZA',banco:'BanBajío',concepto:'Otros gastos Barza',cat:'Bancario',per:'Mensual',monto:58374,mens:58374,ctrl:true},
+{emp:'DELTA SOUND',banco:'BBVA',concepto:'Serv. Banca Internet + IVA',cat:'Bancario',per:'Mensual',monto:290,mens:290,ctrl:true},
+{emp:'DELTA SOUND',banco:'BanBajío',concepto:'VIP Aproximado',cat:'VIP',per:'Mensual',monto:400000,mens:400000,ctrl:false},
+{emp:'DELTA SOUND',banco:'BanBajío',concepto:'Nómina (4 semanas)',cat:'Nómina',per:'Semanal',monto:58704,mens:234816,ctrl:true},
+{emp:'DELTA SOUND',banco:'BanBajío',concepto:'Impuestos (aprox)',cat:'Impuestos',per:'Mensual',monto:100000,mens:100000,ctrl:false},
+{emp:'DELTA SOUND',banco:'BanBajío',concepto:'Comisiones bancarias',cat:'Bancario',per:'Mensual',monto:551,mens:551,ctrl:true},
+{emp:'IMPORTEX',banco:'BBVA',concepto:'Banca Internet + Telmex',cat:'Bancario',per:'Mensual',monto:889,mens:889,ctrl:true},
+{emp:'IMPORTEX',banco:'BanBajío',concepto:'American Express',cat:'Tarjeta',per:'Mensual',monto:625184,mens:625184,ctrl:false},
+{emp:'IMPORTEX',banco:'BanBajío',concepto:'Comisiones + Zurich',cat:'Bancario',per:'Mensual',monto:467,mens:467,ctrl:true},
+{emp:'TRIOMFAR',banco:'BBVA',concepto:'Serv. Banca Internet + IVA',cat:'Bancario',per:'Mensual',monto:290,mens:290,ctrl:true},
+{emp:'TRIOMFAR',banco:'BanBajío',concepto:'Nómina semanal $7,500',cat:'Nómina',per:'Semanal',monto:7500,mens:30000,ctrl:true},
+{emp:'TRIOMFAR',banco:'BanBajío',concepto:'Impuestos + Sec. Finanzas',cat:'Impuestos',per:'Mensual',monto:38000,mens:38000,ctrl:false},
+{emp:'TRIOMFAR',banco:'BanBajío',concepto:'Nómina quincenal $60K',cat:'Nómina',per:'Quincenal',monto:60000,mens:120000,ctrl:true},
+{emp:'TRIOMFAR',banco:'BanBajío',concepto:'Seguro SURA + Ricoh',cat:'Seguros',per:'Mensual',monto:3123,mens:3123,ctrl:true},
+{emp:'DE POLO A POLO',banco:'BBVA',concepto:'Serv. Banca Internet + IVA',cat:'Bancario',per:'Mensual',monto:290,mens:290,ctrl:true},
+{emp:'DE POLO A POLO',banco:'BanBajío',concepto:'Comisiones + Impuestos',cat:'Impuestos',per:'Mensual',monto:9580,mens:9580,ctrl:true},
+{emp:'DE POLO A POLO',banco:'BanBajío',concepto:'Qualitas Seguros (4 pólizas)',cat:'Seguros',per:'Anual',monto:39286,mens:3274,ctrl:true},
+{emp:'DE POLO A POLO',banco:'BanBajío',concepto:'Refaccionaria Chávez',cat:'Operativo',per:'Mensual',monto:75000,mens:75000,ctrl:true},
+{emp:'DE POLO A POLO',banco:'BanBajío',concepto:'⚠ Nómina Brandon',cat:'Nómina',per:'Mensual',monto:36012,mens:36012,ctrl:false},
+{emp:'OLIVO ROJO',banco:'BBVA',concepto:'Banca + Renta Oficina Virtual',cat:'Bancario',per:'Mensual',monto:4350,mens:4350,ctrl:true},
+{emp:'OLIVO ROJO',banco:'BanBajío',concepto:'Comisiones + Impuestos + Internet torre',cat:'Operativo',per:'Mensual',monto:12376,mens:12376,ctrl:true},
+];
+const MINOR_EMPS=['CAMIOLVI','SPO','MAROLVI','HEAVY GRIND','MARZIELO RES.','ALANYA','TRIUNFADOR LOG.'];
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+const fmt=n=>{if(!n&&n!==0)return'—';if(n>=1e6)return'$'+Number((n/1e6).toFixed(1)).toLocaleString()+'M';return'$'+Math.round(n).toLocaleString()};
+const fmtFull=n=>{if(!n&&n!==0)return'—';return'$'+Math.round(n).toLocaleString()};
+const pct=n=>Math.round(n*100)+'%';
+
+function docsSt(d){
+  const m={'Completa':'st-ok','Parcial':'st-gold','Sin docs':'st-bad','En trámite':'st-warn'};
+  return `<span class="st ${m[d]||'st-off'}">${d}</span>`;
+}
+function statusSt(s){
+  const m={'Activa':'st-ok','Construcción':'st-info','Pagos activos':'st-warn','Vendida':'st-info','Riesgo':'st-bad','Abandonada':'st-bad','Pendiente':'st-warn','Dudas':'st-warn','Sin info':'st-off','Sin control':'st-bad'};
+  return `<span class="st ${m[s]||'st-off'}">${s}</span>`;
+}
+function prioSt(p){
+  const m={'Crítica':'st-bad','Alta':'st-warn','Media':'st-gold','Baja':'st-off'};
+  return `<span class="st ${m[p]||'st-off'}">${p}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PIN GATE
+// ═══════════════════════════════════════════════════════════════
+const PIN='0826';
+const dots=document.querySelectorAll('.pin-dot');
+dots.forEach((d,i)=>{
+  d.addEventListener('input',()=>{
+    if(d.value&&i<3)dots[i+1].focus();
+    const pin=[...dots].map(x=>x.value).join('');
+    if(pin.length===4){
+      if(pin===PIN){document.getElementById('gate').classList.add('hidden');document.getElementById('nav').style.display='';animateBars()}
+      else{document.getElementById('pinErr').textContent='PIN incorrecto';dots.forEach(x=>x.value='');dots[0].focus()}
+    }
+  });
+  d.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!d.value&&i>0)dots[i-1].focus()});
+});
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('tabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('tab'))return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  e.target.classList.add('on');
+  document.getElementById(e.target.dataset.p).classList.add('on');
+  animateBars();
+});
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER PROPIEDADES
+// ═══════════════════════════════════════════════════════════════
+function renderProps(filter='all'){
+  let data=PROPS;
+  if(filter==='jal')data=data.filter(p=>p.zone==='jal');
+  else if(filter==='nay')data=data.filter(p=>p.zone==='nay');
+  else if(filter==='otro')data=data.filter(p=>p.zone==='otro');
+  else if(filter==='docs')data=data.filter(p=>p.docs==='Completa');
+  else if(filter==='nodocs')data=data.filter(p=>p.docs==='Sin docs');
+  else if(filter==='sold')data=data.filter(p=>p.status==='Vendida');
+
+  // Cards
+  document.getElementById('propGrid').innerHTML=data.map(p=>`
+    <div class="prop-card">
+      <div class="prop-card-name">${p.name}</div>
+      <div class="prop-card-loc">${p.type} · ${p.loc}</div>
+      <div class="prop-card-row"><span class="prop-card-label">Titular</span><span class="prop-card-val">${p.titular}</span></div>
+      <div class="prop-card-row"><span class="prop-card-label">Costo</span><span class="prop-card-val mono">${fmt(p.cost)}</span></div>
+      ${p.aval?`<div class="prop-card-row"><span class="prop-card-label">Avalúo</span><span class="prop-card-val mono green">${fmt(p.aval)}</span></div>`:''}
+      <div class="prop-card-footer">${docsSt(p.docs)} ${statusSt(p.status)}</div>
+      ${p.obs?`<div style="margin-top:6px;font-size:.65rem;color:var(--text-muted)">${p.obs}</div>`:''}
+    </div>
+  `).join('');
+
+  // Table
+  document.querySelector('#propTbl tbody').innerHTML=data.map(p=>`
+    <tr>
+      <td class="gold bold">${p.name}</td>
+      <td>${p.type}</td>
+      <td>${p.loc}</td>
+      <td>${p.titular}</td>
+      <td class="r mono">${fmt(p.cost)}</td>
+      <td class="r mono ${p.aval?'green':'muted'}">${p.aval?fmt(p.aval):'—'}</td>
+      <td>${docsSt(p.docs)}</td>
+      <td>${statusSt(p.status)}</td>
+      <td class="muted" style="max-width:200px;font-size:.7rem">${p.obs||''}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('propFilters').addEventListener('click',e=>{
+  if(!e.target.classList.contains('fbtn'))return;
+  document.querySelectorAll('#propFilters .fbtn').forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on');
+  renderProps(e.target.dataset.f);
+});
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER TESORERÍA
+// ═══════════════════════════════════════════════════════════════
+function renderTeso(){
+  document.getElementById('tesoBody').innerHTML=PAGOS.map(p=>{
+    const rest=p.total-p.abonado;
+    const pctDone=p.total>0?p.abonado/p.total:0;
+    return `<tr>
+      <td>${p.emp||'—'}</td>
+      <td class="gold bold">${p.concepto}</td>
+      <td class="r mono">${fmtFull(p.total)}</td>
+      <td class="r mono ${p.abonado?'green':'muted'}">${p.abonado?fmtFull(p.abonado):'—'}</td>
+      <td class="r mono red bold">${fmtFull(rest)}</td>
+      <td><span class="st ${p.tipo==='Mensual'?'st-info':'st-gold'}">${p.tipo}</span></td>
+      <td>${prioSt(p.prio)}</td>
+      <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${pctDone*100}%;background:var(--green)"></div></div><span class="prog-pct ${pctDone>0?'green':'muted'}">${pct(pctDone)}</span></div></td>
+    </tr>`;
+  }).join('');
+
+  // By empresa
+  const byEmp={};
+  PAGOS.forEach(p=>{const e=p.emp||'Sin empresa';byEmp[e]=(byEmp[e]||0)+(p.total-p.abonado)});
+  const sorted=Object.entries(byEmp).sort((a,b)=>b[1]-a[1]);
+  const maxE=sorted[0]?sorted[0][1]:1;
+  document.getElementById('tesoByEmpresa').innerHTML=sorted.map(([e,v])=>`
+    <div class="bar-r"><div class="bar-l"><span>${e}</span><span>${fmt(v)}</span></div><div class="bar-t"><div class="bar-f" style="width:${(v/maxE*100)}%;background:var(--red)"></div></div></div>
+  `).join('');
+
+  // Calendar
+  const cal=[
+    {fecha:'Abr 2026',items:PAGOS.filter(p=>p.fecha==='Abr 2026')},
+    {fecha:'May 2026',items:PAGOS.filter(p=>p.fecha==='May 2026')},
+    {fecha:'Ago 2026',items:PAGOS.filter(p=>p.fecha==='Ago 2026')},
+    {fecha:'Mar 2027',items:PAGOS.filter(p=>p.fecha==='Mar 2027')},
+    {fecha:'Recurrente',items:PAGOS.filter(p=>p.fecha==='Recurrente')},
+    {fecha:'Sin fecha',items:PAGOS.filter(p=>p.fecha==='—')},
+  ].filter(g=>g.items.length);
+
+  document.getElementById('tesoCalendar').innerHTML=cal.map(g=>`
+    <div style="margin-bottom:12px">
+      <div style="font-family:var(--font-d);font-size:.9rem;color:var(--gold);margin-bottom:6px;font-weight:500">${g.fecha}</div>
+      ${g.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:.72rem;border-bottom:1px solid var(--border)">
+        <span style="color:var(--text-secondary)">${i.concepto}</span>
+        <span class="mono red">${fmt(i.total-i.abonado)}</span>
+      </div>`).join('')}
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER MOVIMIENTOS
+// ═══════════════════════════════════════════════════════════════
+function renderMovs(filter='all'){
+  let data=MOVS;
+  if(filter==='minor')data=[];// minor companies not in main array
+  else if(filter!=='all')data=data.filter(m=>m.emp===filter);
+
+  document.getElementById('movBody').innerHTML=data.map(m=>`
+    <tr>
+      <td class="gold">${m.emp}</td>
+      <td>${m.banco}</td>
+      <td>${m.concepto}</td>
+      <td><span class="st st-gold">${m.cat}</span></td>
+      <td>${m.per}</td>
+      <td class="r mono">${fmtFull(m.monto)}</td>
+      <td class="r mono bold">${fmtFull(m.mens)}</td>
+      <td>${m.ctrl?'<span class="st st-ok">Sí</span>':'<span class="st st-bad">No</span>'}</td>
+    </tr>
+  `).join('');
+
+  // By empresa bars
+  const byEmp={};
+  MOVS.forEach(m=>{byEmp[m.emp]=(byEmp[m.emp]||0)+m.mens});
+  const sortedE=Object.entries(byEmp).sort((a,b)=>b[1]-a[1]);
+  const maxM=sortedE[0]?sortedE[0][1]:1;
+  document.getElementById('movByEmpresa').innerHTML=sortedE.map(([e,v])=>`
+    <div class="bar-r"><div class="bar-l"><span>${e}</span><span>${fmtFull(v)}</span></div><div class="bar-t"><div class="bar-f" style="width:${(v/maxM*100)}%;background:var(--gold)"></div></div></div>
+  `).join('');
+}
+
+document.getElementById('movFilters').addEventListener('click',e=>{
+  if(!e.target.classList.contains('fbtn'))return;
+  document.querySelectorAll('#movFilters .fbtn').forEach(b=>b.classList.remove('on'));
+  e.target.classList.add('on');
+  renderMovs(e.target.dataset.f);
+});
+
+// ═══════════════════════════════════════════════════════════════
+// ANIMATE BARS
+// ═══════════════════════════════════════════════════════════════
+function animateBars(){
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-f[data-w]').forEach(b=>{b.style.width=b.dataset.w});
+  },200);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+renderProps();
+renderTeso();
+renderMovs();
+</script>
+</body>
+</html>
